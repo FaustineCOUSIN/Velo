@@ -1,0 +1,16 @@
+alerts:
+  low_bikes: 2
+  low_docks: 2
+collect:
+  interval_seconds: 120
+dashboard:
+  refresh_seconds: 60
+data:
+  folder: dataVLille
+logging:
+  level: 20
+network:
+  gbfs_url: https://media.ilevia.fr/opendata/gbfs.json
+  name: "V\u2019 Lille"
+refresh:
+  max_age_days: 7

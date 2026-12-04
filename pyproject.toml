@@ -7,7 +7,15 @@ authors = [
     { name = "fau-c", email = "126593622+fau-c@users.noreply.github.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "argparse>=1.4.0",
+    "logging>=0.4.9.6",
+    "path>=17.1.1",
+    "pytest>=9.2.0",
+    "pyyaml>=6.0.4",
+    "requests>=2.34.2",
+    "ruff>=0.17.6",
+]
 
 [project.scripts]
 velo = "velo:main"
