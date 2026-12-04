@@ -9,7 +9,6 @@ logger = logging.getLogger(__name__)
 
 TARGET_FEEDS = ("system_information", "station_information", "vehicle_types")
 
-
 class GBFSError(Exception):
     """Erreur levée lors de la récupération ou validation des données GBFS."""
 
