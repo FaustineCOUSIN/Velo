@@ -31,7 +31,7 @@ def listeFavori():
         donneesStation = donneesStations()
         stations = passage_liste(
           donneesStation["data"]["stations"],
-          ["station_id", "name"],
+          ["station_id", "name", "capacity"],
         )
         
         # nous récupérons les données en temps réel et on les ajoute à la liste des stations
@@ -41,7 +41,6 @@ def listeFavori():
           for stationTempsReel in donnees["data"]["stations"]:
             if station[0] == stationTempsReel["station_id"]:
               station.append(stationTempsReel["num_bikes_available"])
-              station.append(stationTempsReel["num_docks_available"])
 
         #Nous parcourons les favoris
         for favori in favoris:
@@ -52,7 +51,7 @@ def listeFavori():
             logger.info(f"La station {favori} n'existe pas dans les données en temps réel")
             print(f"La station {favori} n'existe pas dans les données en temps réel")
           else:
-            print(f"Station : {station[0][1]} - ID : {station[0][0]} - Vélos : {station[0][2]} - Places : {station[0][3]}")
+            print(f"Station : {station[0][1]} - ID : {station[0][0]} - Vélos : {station[0][3]} - Places : {station[0][2]}")
         
 
 
