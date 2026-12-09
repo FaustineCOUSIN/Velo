@@ -1,28 +1,46 @@
-from velo.initialisation import init
-from velo.initialisation import telechargerFichier
-from pathlib import Path
+import json
+from types import SimpleNamespace
 
-def testInit():
-  """
-  Teste la fonction init() version fonctionnelle
-  """
-  # Appel de la fonction init()
-  init()
+import pytest
 
-  # Vérification que les fichiers ont été créés
-  assert Path(".config/config.yaml").exists(), "Le fichier config.yaml n'a pas été créé."
-  assert Path("dataVLille/station_information.json").exists(), "Le fichier station_information.json n'a pas été créé."
-  assert Path("dataVLille/system_information.json").exists(), "Le fichier system_information.json n'a pas été créé."
-  assert Path("dataVLille/vehicle_types.json").exists(), "Le fichier vehicle_types.json n'a pas été créé."
+from velo import initialisation
 
-def testTelechargerFichiers():
-  """
-  Teste la fonction telechargerFichier() version fonctionnelle
-  """
-  # Appel de la fonction telechargerFichier()
-  telechargerFichier(Path(".data"))
 
-  # Vérification que les fichiers ont été téléchargés
-  assert Path("dataVLille/station_information.json").exists(), "Le fichier station_information.json n'a pas été téléchargé."
-  assert Path("dataVLille/system_information.json").exists(), "Le fichier system_information.json n'a pas été téléchargé."
-  assert Path("dataVLille/vehicle_types.json").exists(), "Le fichier vehicle_types.json n'a pas été téléchargé."
+@pytest.fixture
+def references(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    names = ("station_information", "system_information", "vehicle_types")
+    urls = {name: f"https://exemple.test/{name}.json" for name in names}
+    feeds = [{"name": name, "url": url} for name, url in urls.items()]
+    index = SimpleNamespace(
+        status_code=200,
+        content=json.dumps({"data": {"en": {"feeds": feeds}}}).encode("utf-8"),
+    )
+    payloads = {url: f'{{"feed": "{name}"}}'.encode() for name, url in urls.items()}
+
+    def mock_get(url):
+        if url == "https://media.ilevia.fr/opendata/gbfs.json":
+            return index
+        return SimpleNamespace(status_code=200, content=payloads[url])
+
+    monkeypatch.setattr(initialisation.requests, "get", mock_get)
+    return {f"{name}.json": payloads[url] for name, url in urls.items()}
+
+
+def test_init_creates_configuration_and_references(tmp_path, references):
+    initialisation.init()
+
+    assert (tmp_path / ".config" / "config.yaml").is_file()
+    for filename, payload in references.items():
+        assert (tmp_path / "dataVLille" / filename).read_bytes() == payload
+
+
+def test_download_writes_to_requested_directory(tmp_path, references):
+    initialisation.init()
+    destination = tmp_path / "destination"
+    destination.mkdir()
+
+    initialisation.telechargerFichier(destination)
+
+    for filename, payload in references.items():
+        assert (destination / filename).read_bytes() == payload

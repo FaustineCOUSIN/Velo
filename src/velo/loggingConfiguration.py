@@ -3,6 +3,7 @@ from pathlib import Path
 
 import yaml
 
+
 def loggingConfiguration():
   '''
   Fonction de configuration du logging
