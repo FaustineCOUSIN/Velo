@@ -2,6 +2,8 @@ import json
 from pathlib import Path
 import logging
 import os
+from velo.stations import recherche_chaine, passage_liste
+from velo.donnees import donneesTempsReel, donneesStations
 
 
 logger = logging.getLogger(__name__)
@@ -11,14 +13,48 @@ def listeFavori():
   Affiche la liste des favoris
   """
 
+  #fichier favoris
   nomFichierFavoris = Path("dataUtilisateur") / "favoris.json"
   nomFichierFavoris = nomFichierFavoris
   if nomFichierFavoris.exists():
     with open(nomFichierFavoris, "r") as fichierFavoris:
+      #Nous récupérons la liste des favoris
       favoris = json.load(fichierFavoris)
+      #Nous testons que la liste ne soit pas vide
+      if len(favoris) == 0:
+        logger.info("Il n'y a pas de favoris dans la liste")
+        print("Il n'y a pas de favoris dans la liste")
+      else:
+        #si la liste n'est pas vide
 
-      print("ID     Station     Vélos     Places")
-      
+        #Nous récupérons les données des stations
+        donneesStation = donneesStations()
+        stations = passage_liste(
+          donneesStation["data"]["stations"],
+          ["station_id", "name"],
+        )
+        
+        # nous récupérons les données en temps réel et on les ajoute à la liste des stations
+        reponse = donneesTempsReel()
+        donnees = json.loads(reponse.decode("utf-8"))
+        for station in stations:
+          for stationTempsReel in donnees["data"]["stations"]:
+            if station[0] == stationTempsReel["station_id"]:
+              station.append(stationTempsReel["num_bikes_available"])
+              station.append(stationTempsReel["num_docks_available"])
+
+        #Nous parcourons les favoris
+        for favori in favoris:
+          #Nous recherchons la station
+          station = recherche_chaine(stations, favori)
+          #Si nous trouvons la station, Nous affichons ses données
+          if len(station) == 0:
+            logger.info(f"La station {favori} n'existe pas dans les données en temps réel")
+            print(f"La station {favori} n'existe pas dans les données en temps réel")
+          else:
+            print(f"Station : {station[0][1]} - ID : {station[0][0]} - Vélos : {station[0][2]} - Places : {station[0][3]}")
+        
+
 
 def ajouterFavori(favori):
   """
