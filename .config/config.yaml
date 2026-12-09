@@ -8,7 +8,7 @@ dashboard:
 data:
   folder: dataVLille
 logging:
-  level: 20
+  level: INFO
 network:
   gbfs_url: https://media.ilevia.fr/opendata/gbfs.json
   name: "V\u2019 Lille"

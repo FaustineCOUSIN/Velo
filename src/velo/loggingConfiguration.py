@@ -2,6 +2,7 @@ import logging
 from pathlib import Path
 
 import yaml
+import os
 
 def loggingConfiguration():
   '''
@@ -15,7 +16,10 @@ def loggingConfiguration():
 
     logging.basicConfig(
       filename="app.log",
-      level=informationConfig.get("data")[logging],
+      level=informationConfig.get("logging").get("level"),
       format="%(asctime)s [%(levelname)s] %(message)s",
       datefmt="%Y-%m-%d %H:%M:%S",
     )
+
+    print("Répertoire courant :", os.getcwd())
+    print("Fichier de log :", os.path.abspath("app.log"))
