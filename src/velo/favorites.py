@@ -74,12 +74,22 @@ def ajouterFavori(favori):
   with open(nomFichierFavoris, "r") as fichierFavoris:
     favoris = json.load(fichierFavoris)
 
-    if favori not in favoris and len(favoris) < 10:
-      favoris.append(favori)
-    elif favori in favoris:
-      logger.info(f"La station {favori} est déjà dans la liste des favoris")
-      print(f"La station {favori} est déjà dans la liste des favoris")
-      
+    donneesStation = donneesStations()
+    recherche = recherche_chaine(passage_liste(donneesStation["data"]["stations"], ["station_id", "name"]), favori)
+    if len(recherche) > 1:
+      print(recherche)
+      logger.info("Trop de stations trouvées. Veuillez entrer un nom plus précis")
+      print("Trop de stations trouvées. Veuillez entrer un nom plus précis")
+    elif len(recherche) == 0:
+      logger.info(f"La station {favori} n'existe pas.")
+      print(f"La station {favori} n'existe pas.")
+    elif recherche[0][1] not in favoris and len(favoris) < 10:
+      favoris.append(recherche[0][1])
+      logger.info(f"La station {recherche[0][1]} a été ajoutée à la liste des favoris")
+      print(f"La station {recherche[0][1]} a été ajoutée à la liste des favoris")
+    elif recherche[0][1] in favoris:
+      logger.info(f"La station {recherche[0][1]} est déjà dans la liste des favoris")
+      print(f"La station {recherche[0][1]} est déjà dans la liste des favoris")
     elif len(favoris) >= 10:
       logger.info(f"Il y a trop de stations dans les favoris. Veuillez en retirer un.")
       print("Il y a trop de stations dans les favoris. Veuillez en retirer un")
