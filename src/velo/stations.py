@@ -11,7 +11,6 @@ def passage_liste(liste_dico, cle):
     liste_renvoie=[]
     for e in liste_dico:
         liste_renvoie.append([e[k] for k in cle if k in e])
-        print (e)
     return liste_renvoie
 
 def affichage(liste):
