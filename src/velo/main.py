@@ -4,14 +4,9 @@ import argparse
 from velo.initialisation import init
 from velo.favorites import ajouterFavori, supprimerFavori, listeFavori
 from velo.loggingConfiguration import loggingConfiguration
-import logging
-from pathlib import Path
-
-import yaml
-import os
 
 
-def main():
+def main(argv: list[str] | None = None):
   """
   Fonction principale du programme
   """
@@ -22,8 +17,8 @@ def main():
   parser.add_argument("--ajouter", type=str, help="Ajout le favori à la liste des favoris")
   parser.add_argument("--supprimer", type=str, help="Supprime le favori à la liste des favoris")
 
-  
-  if parser.parse_args().init:
+  args = parser.parse_args(argv)
+  if args.init:
     init()
 
   if parser.parse_args().favoris:

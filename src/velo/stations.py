@@ -70,16 +70,14 @@ def recherche_station(acces, entree):
     IN : acces, entree : une liste de dictionnaire, une chaine de caractere
     OUT : Rien
     """
-    l_station_trouve=[]
     with open(acces, "r") as fstation:
         data=json.load(fstation)
         lstation=passage_liste(data["data"]["stations"], ["station_id", "name"])
         liste_tri1=recherche_chaine(lstation, entree)
         liste_tri2=[]
         for e in lstation:
-            if e[1] not in liste_tri1:
-                if recherche_flou(e[1], entree)==1:
-                    liste_tri2.append(e)
+            if e[1] not in liste_tri1 and recherche_flou(e[1], entree)==1:
+                liste_tri2.append(e)
         liste_retour=liste_tri1 + liste_tri2
         affichage(liste_retour)
 

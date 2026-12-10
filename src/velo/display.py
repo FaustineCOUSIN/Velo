@@ -1,43 +1,91 @@
 from datetime import datetime
-from rich.console import Console
-from velo.alerts import AlertsSummary
+
+from rich.console import Console, Group
+from rich.table import Table
+from rich.text import Text
+
+from velo.alerts import AlertsSummary, StationStatus
+from velo.status import NetworkStatistics
+
+
+def build_alerts(summary: AlertsSummary) -> Group:
+    """Produit le même contenu pour alerts et dashboard."""
+    if summary.is_empty:
+        return Group(Text("Aucune alerte sur le réseau.", style="green"))
+    lines = []
+    for title, stations, style, quantity in (
+        ("Hors service", summary.out_of_service, "red", None),
+        ("Vide ou presque", summary.low_bikes, "yellow", "bikes"),
+        ("Pleine ou presque", summary.low_docks, "blue", "docks"),
+    ):
+        if stations:
+            lines.append(Text(f"{title} ({len(stations)})", style=f"bold {style}"))
+            labels = Text()
+            for index, station in enumerate(stations):
+                if index:
+                    labels.append(", ")
+                labels.append(station.station_id, style="bold")
+                labels.append(f" {station.name}")
+                if quantity == "bikes":
+                    labels.append(f" ({station.bikes})")
+                elif quantity == "docks":
+                    unit = "places" if station.docks > 1 else "place"
+                    labels.append(f" ({station.docks} {unit})")
+            lines.append(labels)
+    return Group(*lines)
 
 
 def render_alerts(
-    console: Console,
-    network_name: str,
-    last_updated: datetime,
-    summary: AlertsSummary,
+    console: Console, network_name: str, last_updated: datetime, summary: AlertsSummary
 ) -> None:
-    """Affiche le résumé des alertes dans le terminal."""
-    date_str = last_updated.strftime("%d/%m/%Y à %H:%M")
-    console.print(f"[bold]{network_name}[/bold] alertes du {date_str}\n")
+    """Affiche les alertes dans le terminal."""
+    console.print(Text(f"{network_name} — alertes du {last_updated:%d/%m/%Y à %H:%M}"))
+    console.print(build_alerts(summary))
 
-    if summary.is_empty:
-        console.print("[green]Aucune alerte sur le réseau.[/green]")
-        return
 
-    if summary.out_of_service:
-        items = ", ".join(
-            f"[bold]{s.station_id}[/bold] {s.name}" for s in summary.out_of_service
-        )
-        console.print(
-            f"[red bold]Hors service ({len(summary.out_of_service)})[/red bold]\n{items}\n"
-        )
+def build_status_table(stats: NetworkStatistics) -> Table:
+    """Construit un affichage réutilisable par status et dashboard."""
+    table = Table(title="État du réseau", expand=True)
+    table.add_column("Indicateur")
+    table.add_column("Valeur", justify="right")
+    rows = [
+        ("Stations en service", f"{stats.operational} / {stats.total}"),
+        ("Hors service", str(stats.out_of_service)),
+        ("Stations vides", str(stats.empty)),
+        ("Stations pleines", str(stats.full)),
+        ("Vélos disponibles", str(stats.bikes)),
+        ("Places libres", str(stats.docks)),
+        (
+            "Taux de remplissage",
+            f"{stats.fill_rate:.0f} %" if stats.fill_rate is not None else "N/A",
+        ),
+    ]
+    for label, value in rows:
+        table.add_row(label, value)
+    return table
 
-    if summary.low_bikes:
-        items = ", ".join(
-            f"[bold]{s.station_id}[/bold] {s.name} ({s.bikes})" for s in summary.low_bikes
-        )
-        console.print(
-            f"[yellow bold]Vide ou presque ({len(summary.low_bikes)})[/yellow bold]\n{items}\n"
-        )
 
-    if summary.low_docks:
-        items = ", ".join(
-            f"[bold]{s.station_id}[/bold] {s.name} ({s.docks} place{'s' if s.docks > 1 else ''})"
-            for s in summary.low_docks
+def build_favorites_table(
+    stations: list[StationStatus],
+    previous: dict[str, StationStatus],
+) -> Table:
+    """Affiche les favoris et les variations depuis le précédent relevé."""
+    table = Table(title="Favoris", expand=True)
+    for column in ("ID", "Station", "Vélos (Δ)", "Places (Δ)", "État"):
+        table.add_column(column)
+
+    def variation(current: int, old: int | None) -> str:
+        return str(current) if old is None else f"{current} ({current - old:+d})"
+
+    for station in stations:
+        old = previous.get(station.station_id)
+        table.add_row(
+            station.station_id,
+            Text(station.name),
+            variation(station.bikes, old.bikes if old else None),
+            variation(station.docks, old.docks if old else None),
+            "Hors service" if station.is_out_of_service else "En service",
         )
-        console.print(
-            f"[blue bold]Pleine ou presque ({len(summary.low_docks)})[/blue bold]\n{items}\n"
-        )
+    if not stations:
+        table.add_row("—", "Aucun favori disponible", "—", "—", "—")
+    return table
