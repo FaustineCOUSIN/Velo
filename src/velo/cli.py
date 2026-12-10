@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import logging
-from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Protocol
@@ -16,10 +15,7 @@ from velo.display import render_alerts
 from velo.gbfs import (
     DEFAULT_CONFIG_PATH,
     ConfigError,
-    GBFSClient,
     GBFSError,
-    cmd_refresh,
-    load_config,
 )
 
 logger = logging.getLogger(__name__)
@@ -33,9 +29,7 @@ class LiveStationsProvider(Protocol):
 
 
 def validate_non_negative(value: str) -> int:
-    """Permet de vérifier si le seuil donné est correct.
-    Valide que l'option passée en CLI est un entier positif ou nul.
-    """
+    """Valide que l'option passée en CLI est un entier positif ou nul."""
     try:
         ivalue = int(value)
     except ValueError as exc:
@@ -46,9 +40,7 @@ def validate_non_negative(value: str) -> int:
 
 
 def register_refresh_subparser(subparsers: argparse._SubParsersAction) -> None:
-    """Permet d'ajouter la commande ``velo refresh`` au terminal.
-    Enregistre la sous-commande et son texte d'aide dans argparse.
-    """
+    """Enregistre la sous-commande ``velo refresh``."""
     parser = subparsers.add_parser(
         "refresh",
         help="Mettre à jour les données de référence (stations, réseau, types de vélos)",
@@ -134,7 +126,7 @@ def build_parser() -> argparse.ArgumentParser:
     """Construit le parseur principal de la ligne de commande ``velo``."""
     parser = argparse.ArgumentParser(
         prog="velo",
-        description="Outil d'analyse et de suivi des réseaux de vélos en libre-service (GBFS).",
+        description="Gestion des données de vélos VLille (GBFS).",
     )
     parser.add_argument(
         "--config",
@@ -142,32 +134,13 @@ def build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_CONFIG_PATH,
         help="Chemin vers le fichier config.yaml (défaut : .config/config.yaml)",
     )
-    subparsers = parser.add_subparsers(dest="command", required=True)
+    parser.add_argument(
+        "--init",
+        action="store_true",
+        help="Initialise le projet et télécharge les fichiers nécessaires",
+    )
+
+    subparsers = parser.add_subparsers(dest="command", required=False)
     register_refresh_subparser(subparsers)
     register_alerts_subparser(subparsers)
     return parser
-
-
-def _configure_logging(raw_config: dict | None = None) -> None:
-    """Configure la journalisation console sans lever d'exception en cas de niveau inconnu."""
-    level: int | str = logging.WARNING
-    if isinstance(raw_config, dict):
-        logging_cfg = raw_config.get("logging")
-        if isinstance(logging_cfg, dict) and "level" in logging_cfg:
-            raw_level = logging_cfg["level"]
-            if isinstance(raw_level, str) and raw_level.upper() in {
-                "DEBUG",
-                "INFO",
-                "WARNING",
-                "ERROR",
-                "CRITICAL",
-            }:
-                level = raw_level.upper()
-            elif isinstance(raw_level, int) and not isinstance(raw_level, bool):
-                level = raw_level
-
-    logging.basicConfig(
-        level=level,
-        format="%(asctime)s [%(levelname)s] %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S",
-    )

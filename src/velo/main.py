@@ -1,3 +1,4 @@
+"""Point d'entrée principal de l'application Vélo."""
 
 from __future__ import annotations
 
@@ -7,7 +8,6 @@ from collections.abc import Sequence
 from rich.console import Console
 
 from velo.cli import build_parser, handle_alerts
-from velo.favorites import ajouterFavori, listeFavori, supprimerFavori
 from velo.gbfs import ConfigError, GBFSClient, cmd_refresh, load_config
 from velo.initialisation import init
 from velo.loggingConfiguration import loggingConfiguration
@@ -20,21 +20,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    # 1. Gestion des options historiques (--init, --favoris)
     if args.init:
         init()
         return 0
 
-    if args.favoris:
-        if args.ajouter:
-            ajouterFavori(args.ajouter)
-        elif args.supprimer:
-            supprimerFavori(args.supprimer)
-        else:
-            listeFavori()
-        return 0
-
-    # 2. Gestion des sous-commandes (refresh, alerts)
     if args.command == "refresh":
         return cmd_refresh(args.config)
 
@@ -54,7 +43,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return handle_alerts(args, raw_config, client)
 
-    # Si aucun argument ni sous-commande n'est passé, affiche l'aide
     parser.print_help()
     return 1
 

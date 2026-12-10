@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
-class statutStation:
+class StationStatus:
     """Représentation interne de l'état d'une station."""
 
     station_id: str
@@ -25,12 +25,12 @@ class statutStation:
 
 
 @dataclass(frozen=True)
-class sommaireAlerts:
+class AlertsSummary:
     """Résultat catégorisé des alertes du réseau."""
 
-    out_of_service: list[statutStation]
-    low_bikes: list[statutStation]
-    low_docks: list[statutStation]
+    out_of_service: list[StationStatus]
+    low_bikes: list[StationStatus]
+    low_docks: list[StationStatus]
 
     @property
     def is_empty(self) -> bool:
@@ -61,10 +61,10 @@ def resolve_threshold(
 
 
 def compute_alerts(
-    stations: Sequence[statutStation],
+    stations: Sequence[StationStatus],
     low_bikes_threshold: int,
     low_docks_threshold: int,
-) -> sommaireAlerts:
+) -> AlertsSummary:
     """Classe les stations selon les seuils d'alerte.
 
     Une station hors service n'est pas signalée une seconde fois comme vide ou pleine.
@@ -72,9 +72,9 @@ def compute_alerts(
     if low_bikes_threshold < 0 or low_docks_threshold < 0:
         raise ValueError("Les seuils d'alerte doivent être positifs ou nuls.")
 
-    out_of_service: list[statutStation] = []
-    low_bikes: list[statutStation] = []
-    low_docks: list[statutStation] = []
+    out_of_service: list[StationStatus] = []
+    low_bikes: list[StationStatus] = []
+    low_docks: list[StationStatus] = []
 
     for station in stations:
         if station.is_out_of_service:
@@ -91,7 +91,7 @@ def compute_alerts(
     low_bikes.sort(key=lambda s: (s.bikes, s.name.casefold(), s.station_id))
     low_docks.sort(key=lambda s: (s.docks, s.name.casefold(), s.station_id))
 
-    return sommaireAlerts(
+    return AlertsSummary(
         out_of_service=out_of_service,
         low_bikes=low_bikes,
         low_docks=low_docks,
