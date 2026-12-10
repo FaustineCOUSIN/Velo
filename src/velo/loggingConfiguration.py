@@ -3,6 +3,7 @@ from pathlib import Path
 
 import yaml
 
+
 def loggingConfiguration():
   '''
   Fonction de configuration du logging
@@ -15,7 +16,8 @@ def loggingConfiguration():
 
     logging.basicConfig(
       filename="app.log",
-      level=informationConfig.get("data")[logging],
+
+      level=informationConfig.get("logging").get("level"),
       format="%(asctime)s [%(levelname)s] %(message)s",
       datefmt="%Y-%m-%d %H:%M:%S",
     )

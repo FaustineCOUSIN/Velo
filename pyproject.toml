@@ -8,12 +8,11 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
-    "argparse>=1.4.0",
-    "logging>=0.4.9.6",
     "path>=17.1.1",
     "pytest>=9.2.0",
     "pyyaml>=6.0.4",
     "requests>=2.34.2",
+    "rich>=13.0",
     "ruff>=0.17.6",
 ]
 
@@ -23,3 +22,7 @@ velo = "velo:main"
 [build-system]
 requires = ["uv_build>=0.12.23,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.ruff.lint.per-file-ignores]
+# Nom historique du module, conservé pour les imports existants.
+"src/velo/loggingConfiguration.py" = ["N999"]
