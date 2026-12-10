@@ -63,7 +63,7 @@ def init():
   except FileNotFoundError as e:
     logger.info(f'Le chemin du fichier {e.filename} est introuvable')
 
-  except PermissionError as e:
+  except PermissionError:
     logger.error("Permissions insuffisantes pour accéder aux fichiers.")
 
   except OSError as e:
@@ -115,7 +115,7 @@ def telechargerFichier(destinatation):
   except FileNotFoundError as e:
     logger.info(f'Le chemin du fichier {e.filename} est introuvable')
 
-  except PermissionError as e:
+  except PermissionError:
     logger.error("Permissions insuffisantes pour accéder aux fichiers.")
 
   except OSError as e:
@@ -124,10 +124,11 @@ def telechargerFichier(destinatation):
   except yaml.YAMLError as e:
     logger.error(f"Erreur lors de la lecture ou écriture du fichier YAML : {e}")
   
-  except json.JSONDecodeError as e:
-    logger.error(f"Une erreur pour le fichier gbfs a été détecté")
+  except json.JSONDecodeError:
+    logger.error("Une erreur pour le fichier gbfs a été détecté")
   
-  except requests.exceptions.ConnectionError as e:
-    logger.error(f"Une erreur de connexion a été détecté")
+  except requests.exceptions.ConnectionError:
+    logger.error("Une erreur de connexion a été détecté")
 
-init()
+if __name__ == "__main__":
+  init()
