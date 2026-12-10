@@ -1,5 +1,9 @@
+"""Logique métier et structures de données pour les alertes réseau."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence
 
 
 @dataclass(frozen=True)
@@ -34,12 +38,25 @@ class AlertsSummary:
         return not (self.out_of_service or self.low_bikes or self.low_docks)
 
 
-def resolve_threshold(cli_value: int | None, config_value: int | None, default: int = 2) -> int:
-    """Applique l'ordre de priorité : CLI > config.yaml > défaut."""
+def resolve_threshold(
+    cli_value: int | None,
+    config_value: object,
+    default: int = 2,
+    setting_name: str = "seuil",
+) -> int:
+    """Applique l'ordre de priorité : CLI > config.yaml > défaut, avec validation."""
     if cli_value is not None:
+        if isinstance(cli_value, bool) or not isinstance(cli_value, int) or cli_value < 0:
+            raise ValueError(f"Option '{setting_name}' invalide (entier >= 0 attendu).")
         return cli_value
+
     if config_value is not None:
+        if isinstance(config_value, bool) or not isinstance(config_value, int) or config_value < 0:
+            raise ValueError(
+                f"Réglage '{setting_name}' invalide dans config.yaml (entier >= 0 attendu)."
+            )
         return config_value
+
     return default
 
 
@@ -48,10 +65,13 @@ def compute_alerts(
     low_bikes_threshold: int,
     low_docks_threshold: int,
 ) -> AlertsSummary:
+    """Classe les stations selon les seuils d'alerte.
+
+    Une station hors service n'est pas signalée une seconde fois comme vide ou pleine.
     """
-    Classe les stations selon les seuils d'alerte.
-    Une station hors service n'est pas signalée comme vide ou pleine.
-    """
+    if low_bikes_threshold < 0 or low_docks_threshold < 0:
+        raise ValueError("Les seuils d'alerte doivent être positifs ou nuls.")
+
     out_of_service: list[StationStatus] = []
     low_bikes: list[StationStatus] = []
     low_docks: list[StationStatus] = []
@@ -66,6 +86,10 @@ def compute_alerts(
 
         if station.docks <= low_docks_threshold:
             low_docks.append(station)
+
+    out_of_service.sort(key=lambda s: (s.name.casefold(), s.station_id))
+    low_bikes.sort(key=lambda s: (s.bikes, s.name.casefold(), s.station_id))
+    low_docks.sort(key=lambda s: (s.docks, s.name.casefold(), s.station_id))
 
     return AlertsSummary(
         out_of_service=out_of_service,
