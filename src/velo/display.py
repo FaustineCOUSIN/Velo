@@ -1,5 +1,11 @@
+"""Fonctions d'affichage terminal avec Rich."""
+
+from __future__ import annotations
+
 from datetime import datetime
+
 from rich.console import Console
+
 from velo.alerts import AlertsSummary
 
 
@@ -8,10 +14,14 @@ def render_alerts(
     network_name: str,
     last_updated: datetime,
     summary: AlertsSummary,
+    warning: str | None = None,
 ) -> None:
     """Affiche le résumé des alertes dans le terminal."""
     date_str = last_updated.strftime("%d/%m/%Y à %H:%M")
-    console.print(f"[bold]{network_name}[/bold] alertes du {date_str}\n")
+    console.print(f"[bold]{network_name}[/bold] - alertes du {date_str}\n")
+
+    if warning:
+        console.print(f"[yellow]Avertissement : {warning}[/yellow]\n")
 
     if summary.is_empty:
         console.print("[green]Aucune alerte sur le réseau.[/green]")
