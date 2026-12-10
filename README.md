@@ -52,6 +52,27 @@ Il est possible de personnaliser les seuils d'alerte directement en ligne de com
 # Exemple : alerter dès qu'il reste 5 vélos ou moins, ou 3 places libres ou moins
 uv run velo alerts --low-bikes 5 --low-docks 3
 ```
+
+### 3. Consulter, ajouter ou supprimer des favoris
+
+Affiche les stations ajoutées en favoris,
+
+```bash
+uv run velo favoris
+```
+
+Ajoute une stations en favoris,
+
+```bash
+uv run velo favoris ajouter "nom de la station"
+```
+
+Supprime une stations en favoris,
+
+```bash
+uv run velo favoris supprimer "nom de la station"
+```
+
 ---
 
 ## Configuration
