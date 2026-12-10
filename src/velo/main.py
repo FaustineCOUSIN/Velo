@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Sequence
 from velo.initialisation import init
-from velo.favorites import ajouterFavori
+from velo.favorites import ajouterFavori, supprimerFavori, listeFavori
 from velo.loggingConfiguration import loggingConfiguration
 import logging
 from pathlib import Path
